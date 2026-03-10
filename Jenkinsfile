@@ -6,7 +6,7 @@ pipeline {
     }
 
     environment {
-        DOCKER = '/usr/local/bin/docker'
+        PATH = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:${env.PATH}"
     }
 
     stages {
@@ -42,27 +42,33 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo '🐳 Building Docker image...'
-                sh '/usr/local/bin/docker build -t suph03/sum-product-fx:latest .'
+                sh '''
+                    export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
+                    docker build -t suph03/sum-product-fx:latest .
+                '''
             }
         }
 
         stage('Start Database') {
             steps {
                 echo '🗄️ Starting MariaDB container...'
-                sh '/usr/local/bin/docker compose up -d db'
-                echo 'Waiting for database to be ready...'
-                sh 'sleep 20'
+                sh '''
+                    export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
+                    docker compose up -d db
+                    sleep 20
+                '''
             }
         }
 
         stage('Verify Database') {
             steps {
                 echo '✅ Verifying database and table...'
-                sh """
-                    /usr/local/bin/docker exec calculator-db \
+                sh '''
+                    export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
+                    docker exec calculator-db \
                         mariadb -u root -pswp123 calc_data \
                         -e "SHOW TABLES; SELECT * FROM calc_results;"
-                """
+                '''
             }
         }
     }
