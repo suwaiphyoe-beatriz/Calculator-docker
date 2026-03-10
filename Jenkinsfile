@@ -13,7 +13,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo '📥 Checking out source code...'
+                echo ' Checking out source code...'
                 checkout scm
             }
         }
@@ -27,21 +27,21 @@ pipeline {
 
         stage('Test') {
             steps {
-                echo '🧪 Running unit tests...'
+                echo ' Running unit tests...'
                 sh 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                echo '📦 Packaging JAR...'
+                echo ' Packaging JAR...'
                 sh 'mvn package -DskipTests -q'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo '🐳 Building Docker image...'
+                echo ' Building Docker image...'
                 sh '''
                     export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
                     docker build -t suph03/sum-product-fx:latest .
@@ -51,7 +51,7 @@ pipeline {
 
         stage('Start Database') {
             steps {
-                echo '🗄️ Starting MariaDB container...'
+                echo '️ Starting MariaDB container...'
                 sh '''
                     export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
                     docker rm -f calculator-db || true
@@ -63,7 +63,7 @@ pipeline {
 
         stage('Verify Database') {
             steps {
-                echo '✅ Verifying database and table...'
+                echo ' Verifying database and table...'
                 sh '''
                     export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
                     docker exec calculator-db mariadb -u root -pswp123 calc_data -e "
@@ -89,10 +89,10 @@ pipeline {
 
     post {
         success {
-            echo '✅ Pipeline completed successfully!'
+            echo ' Pipeline completed successfully!'
         }
         failure {
-            echo '❌ Pipeline failed — check the logs above.'
+            echo ' Pipeline failed — check the logs above.'
         }
     }
 }
