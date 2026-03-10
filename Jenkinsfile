@@ -12,7 +12,8 @@ pipeline {
         DB_NAME      = 'calc_data'
         DB_USER      = 'root'
         DB_PASSWORD  = 'swp123'
-        DB_PORT      = '3305'
+        DB_HOST = 'localhost'
+        DB_PORT      = '3306'
     }
 
     stages {
