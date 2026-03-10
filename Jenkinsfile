@@ -7,12 +7,13 @@ pipeline {
     }
 
     environment {
-        // Add MySQL/MariaDB to PATH if needed
         PATH = "/opt/anaconda3/bin:/usr/local/bin:${env.PATH}"
-
         DOCKER_IMAGE = 'calculator_fx_db'
         DOCKER_TAG = 'latest'
         DB_NAME = 'calc_data'
+        DB_USER = 'root'
+        DB_PASSWORD = 'Test12'
+        DOCKER_COMPOSE_PROJECT = 'calculator'  // matches your docker-compose project name
     }
 
     stages {
@@ -28,21 +29,28 @@ pipeline {
             steps {
                 echo 'Starting MariaDB in Docker...'
                 sh '''
-            docker-compose up -d db
-            sleep 10  # wait for DB to be ready
-            docker exec -i week7_calculator_db_1 \
-                mysql -u root -p$DB_PASSWORD < init.sql
-        '''
+                # Start the db service
+                docker-compose up -d db
+
+                # Wait until DB is ready
+                echo "Waiting for MariaDB to be ready..."
+                until docker exec $(docker-compose ps -q db) mysqladmin ping -u $DB_USER -p$DB_PASSWORD --silent; do
+                    sleep 2
+                done
+
+                # Initialize DB schema
+                docker exec -i $(docker-compose ps -q db) \
+                    mysql -u $DB_USER -p$DB_PASSWORD < init.sql
+                '''
             }
         }
+
         stage('Build') {
             steps {
                 echo 'Building project...'
                 sh 'mvn clean compile'
             }
         }
-
-
 
         stage('Code Coverage Report') {
             steps {
@@ -70,8 +78,7 @@ pipeline {
         stage('Archive Artifact') {
             steps {
                 echo 'Archiving JAR file...'
-                archiveArtifacts artifacts: 'target/*.jar',
-                        fingerprint: true
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
 
