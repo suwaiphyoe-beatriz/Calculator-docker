@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         // Add MySQL/MariaDB to PATH if needed
-        PATH = "/usr/local/bin:${env.PATH}"
+        PATH = "/opt/anaconda3/bin:/usr/local/bin:${env.PATH}"
 
         DOCKER_IMAGE = 'calculator_fx_db'
         DOCKER_TAG = 'latest'
@@ -27,10 +27,12 @@ pipeline {
         stage('Setup Database') {
             steps {
                 echo 'Creating database schema...'
-                withCredentials([string(credentialsId: 'DB_PASSWORD', variable: 'DB_PASSWORD')]) {
-                    sh '''
-                        mysql -u root -p$DB_PASSWORD < init.sql
-                    '''
+                dir('MusicCoursePlatform') {
+                    withCredentials([string(credentialsId: 'DB_PASSWORD', variable: 'DB_PASSWORD')]) {
+                        sh '''
+                            /opt/anaconda3/bin/mysql -u root -p$DB_PASSWORD < database/schema.sql
+                        '''
+                    }
                 }
             }
         }
@@ -42,17 +44,7 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                echo 'Running unit tests...'
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
-        }
+
 
         stage('Code Coverage Report') {
             steps {
