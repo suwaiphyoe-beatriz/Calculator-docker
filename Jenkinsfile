@@ -3,7 +3,6 @@ pipeline {
 
     tools {
         maven 'Maven3'
-        jdk 'JDK21'
     }
 
     stages {
@@ -27,11 +26,6 @@ pipeline {
                 echo '🧪 Running unit tests...'
                 sh 'mvn test'
             }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
         }
 
         stage('Package') {
@@ -44,7 +38,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo '🐳 Building Docker image...'
-                sh 'docker build -t sum-product-fx:latest .'
+                sh 'docker build -t suph03/sum-product-fx:latest .'
             }
         }
 
@@ -63,7 +57,7 @@ pipeline {
                 sh """
                     docker exec calculator-db \
                         mariadb -u root -pswp123 calc_data \
-                        -e "SHOW TABLES; SELECT * FROM calculation_history;"
+                        -e "SHOW TABLES; SELECT * FROM calc_results;"
                 """
             }
         }
