@@ -30,7 +30,7 @@ pipeline {
                 dir('MusicCoursePlatform') {
                     withCredentials([string(credentialsId: 'DB_PASSWORD', variable: 'DB_PASSWORD')]) {
                         sh '''
-                            /opt/anaconda3/bin/mysql -u root -p$DB_PASSWORD < database/schema.sql
+                            /opt/anaconda3/bin/mysql -u root -p$DB_PASSWORD < init.sql
                         '''
                     }
                 }
