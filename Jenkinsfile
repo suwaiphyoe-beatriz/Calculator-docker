@@ -26,17 +26,15 @@ pipeline {
 
         stage('Setup Database') {
             steps {
-                echo 'Creating database schema...'
-                dir('MusicCoursePlatform') {
-                    withCredentials([string(credentialsId: 'DB_PASSWORD', variable: 'DB_PASSWORD')]) {
-                        sh '''
-                            /opt/anaconda3/bin/mysql -u root -p$DB_PASSWORD < init.sql
-                        '''
-                    }
-                }
+                echo 'Starting MariaDB in Docker...'
+                sh '''
+            docker-compose up -d db
+            sleep 10  # wait for DB to be ready
+            docker exec -i week7_calculator_db_1 \
+                mysql -u root -p$DB_PASSWORD < init.sql
+        '''
             }
         }
-
         stage('Build') {
             steps {
                 echo 'Building project...'
