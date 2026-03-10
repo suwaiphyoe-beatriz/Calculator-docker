@@ -54,6 +54,8 @@ pipeline {
                 echo '🗄️ Starting MariaDB container...'
                 sh '''
                     export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
+                    # Remove old container if exists, then start fresh
+                    docker rm -f calculator-db || true
                     docker compose up -d db
                     sleep 20
                 '''
