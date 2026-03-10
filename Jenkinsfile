@@ -5,6 +5,10 @@ pipeline {
         maven 'Maven3'
     }
 
+    environment {
+        DOCKER = '/usr/local/bin/docker'
+    }
+
     stages {
 
         stage('Checkout') {
@@ -38,14 +42,14 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo '🐳 Building Docker image...'
-                sh 'docker build -t suph03/sum-product-fx:latest .'
+                sh '/usr/local/bin/docker build -t suph03/sum-product-fx:latest .'
             }
         }
 
         stage('Start Database') {
             steps {
                 echo '🗄️ Starting MariaDB container...'
-                sh 'docker compose up -d db'
+                sh '/usr/local/bin/docker compose up -d db'
                 echo 'Waiting for database to be ready...'
                 sh 'sleep 20'
             }
@@ -55,7 +59,7 @@ pipeline {
             steps {
                 echo '✅ Verifying database and table...'
                 sh """
-                    docker exec calculator-db \
+                    /usr/local/bin/docker exec calculator-db \
                         mariadb -u root -pswp123 calc_data \
                         -e "SHOW TABLES; SELECT * FROM calc_results;"
                 """
